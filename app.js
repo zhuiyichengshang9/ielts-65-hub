@@ -1161,7 +1161,8 @@
       else switchView('tools');
     });
 
-    // Mobile Pomodoro quick pill
+    // Mobile quick buttons
+    document.getElementById('mobileResBtn').addEventListener('click', () => switchView('resources'));
     document.getElementById('mobilePomoBtn').addEventListener('click', () => {
       document.getElementById('pomoToggle').click();
       showToast(pomoRunning ? '🍅 番茄钟专注已开始' : '⏸️ 番茄钟已暂停');
@@ -1301,6 +1302,7 @@
       switchView('planner');
     });
     document.getElementById('goIpaBtn').addEventListener('click', () => switchView('ipa'));
+    document.getElementById('goGrammarBtn').addEventListener('click', () => switchView('grammar'));
     document.getElementById('goVocabBtn').addEventListener('click', () => {
       const dayObj = DATA.dailyPlan[state.currentDay - 1] || DATA.dailyPlan[0];
       const matchDeck = DATA.starterDecks.find(d => d.stage === dayObj.stage);

@@ -42,6 +42,10 @@
           <span class="nav-icon">🎙️</span>
           <span>44音标互动板</span>
         </button>
+        <button class="nav-item" data-view="grammar">
+          <span class="nav-icon">📐</span>
+          <span>语法专区</span>
+        </button>
         <button class="nav-item" data-view="vocab">
           <span class="nav-icon">🧠</span>
           <span>SRS 科学背词</span>
@@ -96,6 +100,7 @@
             <span id="syncQuickIcon">☁️</span>
             <span id="syncQuickLabel">本地模式</span>
           </button>
+          <button class="mobile-pomo-pill" id="mobileResBtn" title="打开全套权威资料库">📚 资料</button>
           <button class="mobile-pomo-pill" id="mobilePomoBtn" title="点击开始/暂停番茄钟">🍅 <span id="mobilePomoText">25:00</span></button>
           <div class="accent-pill" title="点击切换发音口音（用于音标板与单词卡）">
             <span>口音：</span>
@@ -152,8 +157,9 @@
             <div class="task-list" id="dashTaskList"></div>
             <div class="card-footer-actions">
               <button class="btn btn-primary btn-sm" id="goPlannerBtn">打开完整 252 天计划表 →</button>
-              <button class="btn btn-ghost btn-sm" id="goIpaBtn">去练 44 音标 🎙️</button>
-              <button class="btn btn-ghost btn-sm" id="goVocabBtn">去背 SRS 单词 🧠</button>
+              <button class="btn btn-ghost btn-sm" id="goIpaBtn">练 44 音标 🎙️</button>
+              <button class="btn btn-ghost btn-sm" id="goGrammarBtn">学语法专区 📐</button>
+              <button class="btn btn-ghost btn-sm" id="goVocabBtn">背 6000 词 🧠</button>
             </div>
           </div>
 
@@ -282,6 +288,11 @@
         </div>
       </section>
 
+      <!-- VIEW 4.5: GRAMMAR STUDY ZONE (Modular Extension) -->
+      <section class="view" id="view-grammar">
+        <div id="grammarAppRoot"></div>
+      </section>
+
       <!-- VIEW 5: SRS VOCABULARY LAB -->
       <section class="view" id="view-vocab">
         <div class="card vocab-toolbar">
@@ -405,7 +416,7 @@
         <div class="card sync-center-card">
           <div class="card-header">
             <div>
-              <h2>☁️ 电脑 ↔ 安卓手机双向同步 & 离线 App 设置 <span class="tag tag-primary">v4.0 · 6000全量词库</span></h2>
+              <h2>☁️ 电脑 ↔ 安卓手机双向同步 & 离线 App 设置 <span class="tag tag-primary">v4.1 · 6000词 + 语法专区</span></h2>
               <p class="muted" id="syncStatusText">当前模式：本地存储（启动局域网服务或配置 GitHub 私有云即可自动同步）</p>
             </div>
             <div class="row-gap">
@@ -569,8 +580,8 @@
   <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="移动端主导航">
     <button class="mnav-item active" data-view="dashboard"><span>🏠</span><small>总览</small></button>
     <button class="mnav-item" data-view="planner"><span>📅</span><small>计划</small></button>
-    <button class="mnav-item" data-view="resources"><span>📚</span><small>资料</small></button>
     <button class="mnav-item" data-view="ipa"><span>🎙️</span><small>音标</small></button>
+    <button class="mnav-item" data-view="grammar"><span>📐</span><small>语法</small></button>
     <button class="mnav-item" data-view="vocab"><span>🧠</span><small>背词</small></button>
     <button class="mnav-item" data-view="tools"><span>☁️</span><small>同步/工具</small></button>
   </nav>
@@ -578,8 +589,10 @@
   <div class="toast" id="toast"></div>
 
   <script src="vocab_data.js"></script>
+  <script src="grammar_data.js"></script>
   <script src="data.js"></script>
   <script src="sync.js"></script>
   <script src="app.js"></script>
+  <script src="grammar_lab.js"></script>
 </body>
 </html>

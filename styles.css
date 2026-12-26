@@ -1398,6 +1398,193 @@ body {
   display: none;
 }
 
+/* Grammar Study Zone */
+.grammar-layout {
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.grammar-unit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 72vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.grammar-unit-item {
+  width: 100%;
+  text-align: left;
+  background: var(--surface-alt);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  color: var(--text);
+  transition: all 0.15s ease;
+}
+
+.grammar-unit-item:hover {
+  border-color: var(--primary);
+}
+
+.grammar-unit-item.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.grammar-unit-item.mastered {
+  border-left: 4px solid var(--emerald);
+}
+
+.gu-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.gu-status {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.gu-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.grammar-core-box {
+  background: var(--primary-soft);
+  border-left: 4px solid var(--primary);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  margin-bottom: 14px;
+}
+
+.grammar-core-box p {
+  margin-top: 4px;
+}
+
+.grammar-formula-list {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  margin-bottom: 16px;
+}
+
+.grammar-examples {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 14px;
+}
+
+.grammar-ex-item {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.grammar-ex-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.grammar-ex-en {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.pitfall-ul {
+  padding-left: 18px;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.grammar-quiz-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.quiz-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 12px 14px;
+}
+
+.quiz-q {
+  font-size: 13.5px;
+  margin-bottom: 10px;
+}
+
+.quiz-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.quiz-opt {
+  text-align: left;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.quiz-opt:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.quiz-opt.correct {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: var(--emerald);
+  font-weight: 700;
+}
+
+.quiz-opt.wrong {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: var(--danger);
+}
+
+.quiz-exp {
+  margin-top: 9px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+
+.quiz-exp.ok {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--text);
+}
+
+.quiz-exp.bad {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--text);
+}
+
 /* Toast */
 .toast {
   position: fixed;
@@ -1424,8 +1611,9 @@ body {
 /* Responsive */
 @media (max-width: 1024px) {
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
-  .two-col, .ipa-layout, .resource-grid, .sync-grid { grid-template-columns: 1fr; }
+  .two-col, .ipa-layout, .resource-grid, .sync-grid, .grammar-layout { grid-template-columns: 1fr; }
   .week-summary-grid { grid-template-columns: 1fr; }
+  .grammar-unit-list { max-height: 290px; }
 }
 
 @media (max-width: 768px) {
