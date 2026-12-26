@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>IELTS 6.5 科学备考工作台 · 零基础到 6.5 全套学习系统</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">6.5</div>
+        <div>
+          <div class="brand-title">IELTS 6.5 备考台</div>
+          <div class="brand-sub">零基础 → 6.5 科学系统</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">🏠</span>
+          <span>学习总览</span>
+        </button>
+        <button class="nav-item" data-view="planner">
+          <span class="nav-icon">📅</span>
+          <span>252天每日计划</span>
+        </button>
+        <button class="nav-item" data-view="resources">
+          <span class="nav-icon">📚</span>
+          <span>全套权威资料库</span>
+        </button>
+        <button class="nav-item" data-view="ipa">
+          <span class="nav-icon">🎙️</span>
+          <span>44音标互动板</span>
+        </button>
+        <button class="nav-item" data-view="vocab">
+          <span class="nav-icon">🧠</span>
+          <span>SRS 科学背词</span>
+        </button>
+        <button class="nav-item" data-view="tools">
+          <span class="nav-icon">🎯</span>
+          <span>算分器与方法论</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Pomodoro Widget -->
+      <div class="pomo-card">
+        <div class="pomo-header">
+          <span>🍅 专注番茄钟</span>
+          <select id="pomoMode" class="mini-select" aria-label="番茄钟时长">
+            <option value="25">25 分钟</option>
+            <option value="45">45 分钟</option>
+            <option value="60">60 分钟(模考)</option>
+            <option value="5">5 分钟休息</option>
+          </select>
+        </div>
+        <div class="pomo-display" id="pomoDisplay">25:00</div>
+        <div class="pomo-actions">
+          <button class="btn btn-primary btn-sm" id="pomoToggle">开始专注</button>
+          <button class="btn btn-ghost btn-sm" id="pomoReset">重置</button>
+        </div>
+        <div class="pomo-foot">今日已累计：<strong id="todayMinutesSidebar">0</strong> 分钟</div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-ghost btn-sm full-width" id="themeToggle">🌙 切换深色模式</button>
+        <div class="backup-row">
+          <button class="btn btn-ghost btn-xs" id="exportBtn" title="导出学习进度 JSON">导出备份</button>
+          <label class="btn btn-ghost btn-xs file-btn" title="导入学习进度 JSON">
+            导入恢复
+            <input type="file" id="importInput" accept=".json" hidden />
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Mobile / Context Bar -->
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">学习总览</h1>
+          <p id="pageSubtitle">A0 零基础（音标起步）→ IELTS 6.5（L7.0 · R7.0 · W6.0 · S6.0）</p>
+        </div>
+        <div class="topbar-right">
+          <button class="sync-pill" id="syncQuickBtn" title="点击立即双向同步电脑与手机进度">
+            <span id="syncQuickIcon">☁️</span>
+            <span id="syncQuickLabel">本地模式</span>
+          </button>
+          <button class="mobile-pomo-pill" id="mobilePomoBtn" title="点击开始/暂停番茄钟">🍅 <span id="mobilePomoText">25:00</span></button>
+          <div class="accent-pill" title="点击切换发音口音（用于音标板与单词卡）">
+            <span>口音：</span>
+            <button class="pill-btn active" id="accentGB">🇬🇧 英</button>
+            <button class="pill-btn" id="accentUS">🇺🇸 美</button>
+          </div>
+          <div class="day-badge" id="currentDayBadge">Day 1 / 252</div>
+        </div>
+      </header>
+
+      <!-- VIEW 1: DASHBOARD -->
+      <section class="view active" id="view-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">计划总进度</div>
+            <div class="stat-value"><span id="statOverallPct">0</span>%</div>
+            <div class="stat-meta">已完成 <span id="statDoneTasks">0</span> / <span id="statTotalTasks">0</span> 项任务</div>
+            <div class="progress-track"><div class="progress-fill" id="statOverallBar" style="width: 0%"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">44 音标掌握度</div>
+            <div class="stat-value"><span id="statIpaCount">0</span> / 44</div>
+            <div class="stat-meta">零基础首月核心地基</div>
+            <div class="progress-track"><div class="progress-fill fill-sky" id="statIpaBar" style="width: 0%"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">SRS 词库掌握</div>
+            <div class="stat-value"><span id="statVocabMastered">0</span> 词</div>
+            <div class="stat-meta">待复习：<span id="statVocabDue">0</span> 词 · 词库共 <span id="statVocabTotal">0</span> 词</div>
+            <div class="progress-track"><div class="progress-fill fill-emerald" id="statVocabBar" style="width: 0%"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">累计有效专注</div>
+            <div class="stat-value"><span id="statTotalHours">0.0</span> 小时</div>
+            <div class="stat-meta">目标总有效学时：750–850 小时</div>
+            <div class="progress-track"><div class="progress-fill fill-amber" id="statHoursBar" style="width: 0%"></div></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <!-- Today's Mission Card -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <span class="tag tag-primary" id="dashStageTag">Stage 1</span>
+                <h2 id="dashTodayTitle">Day 1 今日学习清单</h2>
+              </div>
+              <div class="row-gap">
+                <button class="btn btn-ghost btn-sm" id="dashPrevDay">← 前一天</button>
+                <button class="btn btn-ghost btn-sm" id="dashNextDay">后一天 →</button>
+              </div>
+            </div>
+            <div class="quota-banner" id="dashWordQuota"></div>
+            <div class="task-list" id="dashTaskList"></div>
+            <div class="card-footer-actions">
+              <button class="btn btn-primary btn-sm" id="goPlannerBtn">打开完整 252 天计划表 →</button>
+              <button class="btn btn-ghost btn-sm" id="goIpaBtn">去练 44 音标 🎙️</button>
+              <button class="btn btn-ghost btn-sm" id="goVocabBtn">去背 SRS 单词 🧠</button>
+            </div>
+          </div>
+
+          <!-- 5-Stage Roadmap Card -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>五大科学备考阶段路线图</h2>
+                <p class="muted">36 周（252 天）阶梯式推进 · 杜绝跨级盲刷真题</p>
+              </div>
+            </div>
+            <div class="stage-roadmap" id="dashRoadmap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: 252-DAY PLANNER -->
+      <section class="view" id="view-planner">
+        <div class="card planner-controls">
+          <div class="stage-tabs" id="plannerStageTabs"></div>
+          <div class="planner-selectors">
+            <div class="selector-group">
+              <label for="weekSelect">选择周次：</label>
+              <select id="weekSelect" class="select-input"></select>
+            </div>
+            <div class="day-pills" id="dayPills"></div>
+            <button class="btn btn-ghost btn-sm" id="jumpActiveDayBtn">回到当前学习日</button>
+          </div>
+        </div>
+
+        <!-- Week Overview Card -->
+        <div class="card week-summary-card" id="weekSummaryCard"></div>
+
+        <!-- Day Detailed Tasks & Reflection -->
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="row-gap">
+                  <span class="tag tag-primary" id="plannerDayTag">Day 1</span>
+                  <span class="tag" id="plannerWeekdayTag">周一</span>
+                </div>
+                <h2 id="plannerDayHeading">今日学习详情</h2>
+              </div>
+              <button class="btn btn-primary btn-sm" id="setCurrentDayBtn">设为当前进度日</button>
+            </div>
+            <div class="quota-banner" id="plannerWordQuota"></div>
+            <div class="task-list" id="plannerTaskList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>当日学习复盘与错题笔记</h2>
+                <p class="muted">记录生词、听不懂的连读、或写作/口语易错句（自动保存）</p>
+              </div>
+            </div>
+            <textarea id="dayNoteInput" class="note-area" placeholder="例如：今天 /θ/ 和 /s/ 容易混，think 要轻咬舌尖；复习了 20 个词，environment 中间漏写了 n..."></textarea>
+            <div class="note-status" id="noteStatus">已自动保存至本地</div>
+
+            <div class="mini-divider"></div>
+            <h3>本阶段核心里程碑</h3>
+            <ul class="milestone-list" id="plannerMilestones"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: RESOURCES HUB -->
+      <section class="view" id="view-resources">
+        <div class="card filter-bar">
+          <div class="filter-pills" id="resCatFilters">
+            <button class="filter-pill active" data-cat="all">全部资料</button>
+            <button class="filter-pill" data-cat="foundation">基础·音标语法词</button>
+            <button class="filter-pill" data-cat="listening">听力 Listening</button>
+            <button class="filter-pill" data-cat="reading">阅读 Reading</button>
+            <button class="filter-pill" data-cat="writing">写作 Writing</button>
+            <button class="filter-pill" data-cat="speaking">口语 Speaking</button>
+            <button class="filter-pill" data-cat="mock">真题模考 & 官方</button>
+          </div>
+          <div class="filter-right">
+            <select id="resStageFilter" class="select-input">
+              <option value="all">全部阶段适用</option>
+              <option value="1">Stage 1（音标启蒙）</option>
+              <option value="2">Stage 2（A1→A2+）</option>
+              <option value="3">Stage 3（A2+→B2）</option>
+              <option value="4">Stage 4（雅思专项）</option>
+              <option value="5">Stage 5（模考冲刺）</option>
+            </select>
+            <input type="search" id="resSearchInput" class="text-input" placeholder="搜索资料名称/关键词..." />
+          </div>
+        </div>
+        <div class="resource-grid" id="resourceGrid"></div>
+      </section>
+
+      <!-- VIEW 4: 44 IPA PHONETICS LAB -->
+      <section class="view" id="view-ipa">
+        <div class="card ipa-banner">
+          <div>
+            <h2>44 个国际音标（IPA）互动发声实验室</h2>
+            <p class="muted">点击任意音标卡即播放<strong>音标本身的纯读音</strong>（已内置 88 条英音 UK + 美音 US 真人独立音素音频，支持英美对比连播与 3 遍跟读）。</p>
+          </div>
+          <div class="row-gap">
+            <label class="speed-toggle">
+              <input type="checkbox" id="slowSpeechToggle" />
+              <span>慢速朗读 (0.72×)</span>
+            </label>
+            <div class="ipa-progress-pill">已掌握：<strong id="ipaMasteredText">0 / 44</strong></div>
+          </div>
+        </div>
+
+        <div class="ipa-layout">
+          <div class="ipa-board-wrap">
+            <div class="ipa-filter-tabs" id="ipaGroupFilter">
+              <button class="filter-pill active" data-group="all">全部 (44)</button>
+              <button class="filter-pill" data-group="vowel">元音 (20)</button>
+              <button class="filter-pill" data-group="consonant">辅音 (24)</button>
+              <button class="filter-pill" data-group="unmastered">待强化</button>
+            </div>
+            <div class="ipa-grid" id="ipaGrid"></div>
+          </div>
+
+          <div class="ipa-sheet-backdrop" id="ipaSheetBackdrop"></div>
+          <div class="card ipa-detail-card" id="ipaDetailCard">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: SRS VOCABULARY LAB -->
+      <section class="view" id="view-vocab">
+        <div class="card vocab-toolbar">
+          <div class="selector-group">
+            <label for="deckSelect">选择词库：</label>
+            <select id="deckSelect" class="select-input"></select>
+          </div>
+          <div class="row-gap">
+            <button class="btn btn-primary btn-sm" id="addWordOpenBtn">+ 添加自定义生词</button>
+            <button class="btn btn-ghost btn-sm" id="resetDeckBtn">重置本词库复习状态</button>
+          </div>
+        </div>
+
+        <div class="two-col vocab-layout">
+          <!-- Interactive Flashcard Arena -->
+          <div class="card flashcard-arena">
+            <div class="arena-top">
+              <span class="tag tag-primary" id="cardDeckTag">词库</span>
+              <span class="muted" id="cardProgressText">待复习：0 词</span>
+            </div>
+
+            <div class="flashcard" id="flashcardBox">
+              <div class="fc-front" id="fcFront">
+                <div class="fc-word" id="fcWord">achieve</div>
+                <div class="fc-ipa-row">
+                  <span class="fc-ipa" id="fcIpa">/əˈtʃiːv/</span>
+                  <span class="fc-pos" id="fcPos">v.</span>
+                  <button class="btn btn-ghost btn-sm" id="fcSpeakBtn">🔊 听发音</button>
+                </div>
+                <p class="fc-hint">先尝试回忆读音、中文意思和例句，再点击下方按钮检验（主动提取记忆最有效！）</p>
+                <button class="btn btn-primary" id="fcRevealBtn">显示答案与雅思贴士</button>
+              </div>
+
+              <div class="fc-back hidden" id="fcBack">
+                <div class="fc-meaning" id="fcMeaning">实现；达到</div>
+                <div class="fc-example-box">
+                  <div class="fc-example-row">
+                    <span id="fcExample">With a clear plan, you can achieve your goal.</span>
+                    <button class="btn btn-ghost btn-xs" id="fcSpeakExBtn">🔊 读例句</button>
+                  </div>
+                </div>
+                <div class="fc-tip" id="fcTip">💡 提示</div>
+
+                <div class="srs-rate-prompt">刚才回忆得怎么样？选择反馈以自动安排下次复习时间：</div>
+                <div class="srs-buttons">
+                  <button class="btn btn-danger" data-rate="again">不会（今日重来）</button>
+                  <button class="btn btn-warning" data-rate="hard">模糊（1 天后）</button>
+                  <button class="btn btn-success" data-rate="good">掌握（间隔翻倍）</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scientific Word Quota + Custom Word Form + Word List -->
+          <div class="card">
+            <div class="card-header">
+              <h2>科学背词量对照与词库列表</h2>
+            </div>
+            <div class="quota-table-wrap">
+              <table class="mini-table">
+                <thead>
+                  <tr><th>阶段</th><th>每日新词</th><th>预计复习</th><th>累计目标</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Stage 1 (W1–4)</td><td><strong>15–20 词</strong></td><td>30–60 词</td><td>450 词</td></tr>
+                  <tr><td>Stage 2 (W5–12)</td><td><strong>25–30 词</strong></td><td>80–120 词</td><td>1,800 词</td></tr>
+                  <tr><td>Stage 3 (W13–22)</td><td><strong>35–40 词</strong></td><td>120–160 词</td><td>4,000 词</td></tr>
+                  <tr><td>Stage 4 (W23–30)</td><td><strong>30–35 词</strong></td><td>120–150 词</td><td>5,500 词</td></tr>
+                  <tr><td>Stage 5 (W31–36)</td><td><strong>15–20 词</strong></td><td>80–100 词</td><td>6,000+ 词</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Add Custom Word Drawer -->
+            <form id="customWordForm" class="custom-word-form hidden">
+              <h3>添加个人生词到当前词库</h3>
+              <div class="form-grid">
+                <input type="text" id="cwWord" class="text-input" placeholder="英文单词 / 短语 *" required />
+                <input type="text" id="cwIpa" class="text-input" placeholder="音标，如 /ˈsaɪ.əns/" />
+                <input type="text" id="cwPos" class="text-input" placeholder="词性，如 n. / v." />
+                <input type="text" id="cwMeaning" class="text-input" placeholder="中文释义 *" required />
+              </div>
+              <input type="text" id="cwExample" class="text-input full-width" placeholder="英文例句（选填）" />
+              <input type="text" id="cwTip" class="text-input full-width" placeholder="记忆贴士 / 同义替换（选填）" />
+              <div class="row-gap">
+                <button type="submit" class="btn btn-primary btn-sm">保存词卡</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="addWordCancelBtn">取消</button>
+              </div>
+            </form>
+
+            <div class="mini-divider"></div>
+            <h3>当前词库清单（点击发音）</h3>
+            <div class="word-mini-list" id="wordMiniList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: BAND 6.5 CALCULATOR, SYNC & SCIENTIFIC METHODOLOGY -->
+      <section class="view" id="view-tools">
+        <!-- Multi-Device Sync & Android App Center -->
+        <div class="card sync-center-card">
+          <div class="card-header">
+            <div>
+              <h2>☁️ 电脑 ↔ 安卓手机双向同步 & 离线 App 设置</h2>
+              <p class="muted" id="syncStatusText">当前模式：本地存储（启动局域网服务或配置 GitHub 私有云即可自动同步）</p>
+            </div>
+            <div class="row-gap">
+              <button class="btn btn-primary btn-sm" id="syncNowBtn">🔄 立即同步</button>
+              <button class="btn btn-success btn-sm hidden" id="installPwaBtn">📲 安装到手机桌面</button>
+            </div>
+          </div>
+
+          <div class="sync-lan-banner hidden" id="syncLanInfo"></div>
+
+          <div class="sync-grid">
+            <div class="sync-panel">
+              <label class="field-label" for="syncModeSelect">同步方式</label>
+              <select id="syncModeSelect" class="select-input full-width">
+                <option value="auto">🏠 局域网 Wi-Fi 自动同步（搭配电脑 start_mobile_server.bat）</option>
+                <option value="gist">☁️ GitHub 私有云同步（4G/5G/外出也能跨网双向同步，免费）</option>
+                <option value="off">📴 仅保存在本设备（手动 JSON 备份）</option>
+              </select>
+
+              <div id="gistConfigBox" class="gist-box hidden">
+                <p class="muted" style="margin-bottom:8px;">
+                  在 GitHub → Settings → Developer settings → Personal access tokens 创建一个勾选 <code>gist</code> 权限的 Token；首次同步留空 Gist ID 会自动创建私有同步存档，随后把生成的 Gist ID 填入手机端即可双向同步。
+                </p>
+                <input type="password" id="gistTokenInput" class="text-input full-width" placeholder="粘贴 GitHub Token (ghp_... / github_pat_...)" />
+                <input type="text" id="gistIdInput" class="text-input full-width" placeholder="Gist ID（首次留空自动创建；第二台设备粘贴此处）" />
+                <div class="row-gap">
+                  <button class="btn btn-primary btn-sm" id="saveGistCfgBtn">保存云同步配置并同步</button>
+                  <button class="btn btn-ghost btn-sm" id="copyGistIdBtn">复制 Gist ID</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sync-panel">
+              <label class="field-label" for="speechEngineSelect">安卓/电脑 单词与例句发音引擎</label>
+              <select id="speechEngineSelect" class="select-input full-width">
+                <option value="auto">✨ 智能适配（有英文系统语音用本地，国产安卓无包自动切词典真人音）</option>
+                <option value="dict">🎙️ 强制词典真人英美发音（推荐安卓联网使用，最标准）</option>
+                <option value="tts">📱 仅系统 TTS 语音（纯离线可用）</option>
+              </select>
+
+              <div class="row-gap" style="margin-top:12px;">
+                <button class="btn btn-ghost btn-sm" id="precacheAudioBtn">⬇️ 离线预缓存全部 88 条音标音频</button>
+                <button class="btn btn-ghost btn-sm" id="mobileThemeBtn">🌙 深色/浅色切换</button>
+              </div>
+              <div class="row-gap" style="margin-top:8px;">
+                <button class="btn btn-ghost btn-sm" id="mobileExportBtn">📤 导出 JSON 备份</button>
+                <label class="btn btn-ghost btn-sm file-btn">
+                  📥 导入 JSON 恢复
+                  <input type="file" id="mobileImportInput" accept=".json" hidden />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <!-- Score Calculator -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>雅思 6.5 分官方规则算分器 & 模考记录</h2>
+                <p class="muted">拖动滑块测算听读正确题数与写作/口语目标分（官方 0.25 进 0.5 规则）</p>
+              </div>
+            </div>
+
+            <div class="calc-result-box">
+              <div>
+                <div class="muted">预测雅思总分 (Overall Band)</div>
+                <div class="overall-score" id="calcOverall">6.5</div>
+              </div>
+              <div class="calc-verdict" id="calcVerdict">🎉 达标！推荐零基础黄金配分：L7.0 + R7.0 + W6.0 + S6.0</div>
+            </div>
+
+            <div class="calc-controls">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>🎧 听力答对题数：<strong id="valL">30</strong> / 40</span>
+                  <span class="band-chip" id="bandL">7.0</span>
+                </div>
+                <input type="range" id="rangeL" min="0" max="40" value="30" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>📖 学术阅读答对题数：<strong id="valR">30</strong> / 40</span>
+                  <span class="band-chip" id="bandR">7.0</span>
+                </div>
+                <input type="range" id="rangeR" min="0" max="40" value="30" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>✍️ 写作估分（Task 1 & 2）</span>
+                  <span class="band-chip" id="bandW">6.0</span>
+                </div>
+                <input type="range" id="rangeW" min="4" max="9" step="0.5" value="6" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>🗣️ 口语估分（Part 1/2/3）</span>
+                  <span class="band-chip" id="bandS">6.0</span>
+                </div>
+                <input type="range" id="rangeS" min="4" max="9" step="0.5" value="6" />
+              </div>
+            </div>
+
+            <div class="row-gap" style="margin-top: 14px;">
+              <input type="text" id="mockLabelInput" class="text-input" placeholder="记录名称，如：剑雅 17 Test 1" />
+              <button class="btn btn-primary btn-sm" id="saveMockBtn">保存本次模考记录</button>
+            </div>
+
+            <div class="mini-divider"></div>
+            <h3>历次模考成绩轨迹</h3>
+            <div id="mockHistoryList" class="mock-history-list"></div>
+          </div>
+
+          <!-- Scientific Methodology Guide -->
+          <div class="card science-card">
+            <div class="card-header">
+              <div>
+                <h2>五大科学语言习得法则（为何这样设计计划）</h2>
+                <p class="muted">告别无效焦虑，用二语习得（SLA）科学规律稳步提分</p>
+              </div>
+            </div>
+
+            <div class="science-blocks">
+              <div class="sci-item">
+                <h3>1. 有效学时与 i+1 可理解输入（Krashen）</h3>
+                <p>从零基础（A0）到雅思 6.5（高阶 B2）需 <strong>750–850 小时</strong>专注投入。零基础直接刷剑雅真题是“无效噪声”；只有控制在 <strong>80%–90% 可理解度</strong>（A1→A2→B1→B2 逐级爬坡），大脑才能高速内化语法与语感。</p>
+              </div>
+              <div class="sci-item">
+                <h3>2. 四维均衡法则（Paul Nation's Four Strands）</h3>
+                <p>每日学习严格保持四维均衡：<strong>25% 意义输入</strong>（精听/分级阅读）+ <strong>25% 意义输出</strong>（造句/作文/录音）+ <strong>25% 语言精学</strong>（音标/语法/SRS词卡）+ <strong>25% 流利度训练</strong>（影子跟读/限时复述）。</p>
+              </div>
+              <div class="sci-item">
+                <h3>3. 艾宾浩斯 SRS 间隔重复 + 提取练习</h3>
+                <p>复习量永远是每日新词量的 4–5 倍。因此前期只背 <strong>15–30 新词/天</strong>，中期 <strong>35–40 词/天</strong>，周日零新词专门清零复习。通过“先听音拼写、遮住答案主动回忆”的提取效应，记忆留存率提升 3 倍以上。</p>
+              </div>
+              <div class="sci-item">
+                <h3>4. 四科 6.5 核心提分动作</h3>
+                <ul>
+                  <li><strong>听力（冲 7.0）</strong>：BBC 精听五步法 + 王陆语料库 1.2×–1.4× 听写拼写 + 真题同义转述整理。</li>
+                  <li><strong>阅读（冲 7.0）</strong>：先读题划定位词 + 平行阅读法 + 精读积累 500 组高频同义替换。</li>
+                  <li><strong>写作（稳 6.0+）</strong>：采用 IELTS Simon 四段极简清晰架构 + PEEL 段落论证，宁可准确简洁，绝不堆砌错误长难词。</li>
+                  <li><strong>口语（稳 6.0+）</strong>：用 12–15 个真实经历改编的“万能故事”串联 Part 2 全部 50 题，录音自查第三人称单数与过去时硬伤。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Android / Mobile Fixed Bottom Navigation -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="移动端主导航">
+    <button class="mnav-item active" data-view="dashboard"><span>🏠</span><small>总览</small></button>
+    <button class="mnav-item" data-view="planner"><span>📅</span><small>计划</small></button>
+    <button class="mnav-item" data-view="resources"><span>📚</span><small>资料</small></button>
+    <button class="mnav-item" data-view="ipa"><span>🎙️</span><small>音标</small></button>
+    <button class="mnav-item" data-view="vocab"><span>🧠</span><small>背词</small></button>
+    <button class="mnav-item" data-view="tools"><span>☁️</span><small>同步/工具</small></button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="sync.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

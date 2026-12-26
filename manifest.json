@@ -1,0 +1,26 @@
+{
+  "name": "IELTS 6.5 科学备考工作台",
+  "short_name": "IELTS 6.5",
+  "description": "零基础（音标起步）到雅思 6.5 分全套科学备考系统：252天计划、44英美双音标、SRS背词与双向同步",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f7f9",
+  "theme_color": "#2563eb",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

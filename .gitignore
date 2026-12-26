@@ -1,0 +1,8 @@
+# Local sync data & personal backups (never commit personal progress to public repo)
+sync_data/
+*.backup.json
+ielts65-backup-*.json
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
