@@ -1,5 +1,5 @@
 // IELTS 6.5 Hub Service Worker — Offline-First Audio + Network-First App Shell (easy future updates!)
-const CACHE_VERSION = 'ielts65-v4';
+const CACHE_VERSION = 'ielts65-v5';
 const CORE_ASSETS = [
   './',
   './index.html',

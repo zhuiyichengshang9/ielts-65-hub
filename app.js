@@ -752,9 +752,40 @@
   }
 
   // ================= VIEW 5: SRS VOCABULARY =================
+  const UNIT_SIZE = 50;
   let currentDeckId = DATA.starterDecks[0].id;
+  let currentUnitIdx = 1; // 1-based Unit index, or 0 for 'all'
+  let wordListLimit = 60;
   let activeCard = null;
   let pinnedCardId = null;
+
+  function getDeckUnits(words) {
+    const totalUnits = Math.max(1, Math.ceil(words.length / UNIT_SIZE));
+    const units = [];
+    for (let u = 1; u <= totalUnits; u++) {
+      const start = (u - 1) * UNIT_SIZE;
+      const slice = words.slice(start, start + UNIT_SIZE);
+      units.push({ index: u, start: start + 1, end: start + slice.length, words: slice });
+    }
+    return units;
+  }
+
+  function pickDefaultUnitForDeck(words) {
+    const units = getDeckUnits(words);
+    const firstActive = units.find(u => u.words.some(w => isWordDue(w.id)));
+    return firstActive ? firstActive.index : 1;
+  }
+
+  function countNewWordsLearnedToday() {
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+    const ts0 = startOfDay.getTime();
+    let cnt = 0;
+    for (const rec of Object.values(state.srsProgress || {})) {
+      if (rec && rec.firstLearnedTs && rec.firstLearnedTs >= ts0) cnt++;
+    }
+    return cnt;
+  }
 
   function renderVocab() {
     if (!DATA.starterDecks.some(d => d.id === currentDeckId)) {
@@ -776,6 +807,8 @@
       stageTabsEl.querySelectorAll('.stage-tab').forEach(btn => {
         btn.addEventListener('click', () => {
           currentDeckId = btn.dataset.deckId;
+          currentUnitIdx = pickDefaultUnitForDeck(getAllWordsInDeck(currentDeckId));
+          wordListLimit = 60;
           pinnedCardId = null;
           renderVocab();
         });
@@ -785,29 +818,56 @@
     const deckSelect = document.getElementById('deckSelect');
     deckSelect.innerHTML = DATA.starterDecks.map(d => {
       const words = getAllWordsInDeck(d.id);
-      const due = words.filter(w => isWordDue(w.id)).length;
-      return `<option value="${d.id}" ${d.id === currentDeckId ? 'selected' : ''}>${d.name}（待复习 ${due}/${words.length}）</option>`;
+      const mastered = words.filter(w => isWordMastered(w.id)).length;
+      return `<option value="${d.id}" ${d.id === currentDeckId ? 'selected' : ''}>${d.name}（已掌握 ${mastered}/${words.length}）</option>`;
     }).join('');
 
     const deckObj = DATA.starterDecks.find(d => d.id === currentDeckId);
-    const words = getAllWordsInDeck(currentDeckId);
-    const dueWords = words
+    const allStageWords = getAllWordsInDeck(currentDeckId);
+    const units = getDeckUnits(allStageWords);
+    if (currentUnitIdx > units.length) currentUnitIdx = 1;
+
+    // Populate Unit Selector (50 words per Unit for crisp mobile performance!)
+    const unitSelect = document.getElementById('unitSelect');
+    if (unitSelect) {
+      unitSelect.innerHTML =
+        units.map(u => {
+          const uMastered = u.words.filter(w => isWordMastered(w.id)).length;
+          return `<option value="${u.index}" ${currentUnitIdx === u.index ? 'selected' : ''}>Unit ${u.index}（第 ${u.start}–${u.end} 词 · 掌握 ${uMastered}/${u.words.length}）</option>`;
+        }).join('') +
+        `<option value="0" ${currentUnitIdx === 0 ? 'selected' : ''}>全部本阶段（共 ${allStageWords.length} 词）</option>`;
+    }
+
+    const activeScopeWords = currentUnitIdx === 0
+      ? allStageWords
+      : (units[currentUnitIdx - 1] ? units[currentUnitIdx - 1].words : allStageWords);
+
+    const dueWords = activeScopeWords
       .filter(w => isWordDue(w.id))
       .sort((a, b) => {
-        const ra = (state.srsProgress[a.id] && state.srsProgress[a.id].lastRatedTs) || 0;
-        const rb = (state.srsProgress[b.id] && state.srsProgress[b.id].lastRatedTs) || 0;
-        return ra - rb;
+        // Prioritize previously started/review words before brand-new words
+        const ra = state.srsProgress[a.id];
+        const rb = state.srsProgress[b.id];
+        const aStarted = ra ? 1 : 0;
+        const bStarted = rb ? 1 : 0;
+        if (aStarted !== bStarted) return bStarted - aStarted;
+        return ((ra && ra.lastRatedTs) || 0) - ((rb && rb.lastRatedTs) || 0);
       });
 
-    document.getElementById('cardDeckTag').textContent = deckObj.name;
-    document.getElementById('cardProgressText').textContent = `本阶段待复习：${dueWords.length} / ${words.length} 词`;
+    const scopeLabel = currentUnitIdx === 0 ? deckObj.name : `Stage ${deckObj.stage} · Unit ${currentUnitIdx}`;
+    const learnedToday = countNewWordsLearnedToday();
+    const dailyQuota = deckObj.dailyQuota || 25;
+
+    document.getElementById('cardDeckTag').textContent = scopeLabel;
+    document.getElementById('cardProgressText').textContent = `今日新学 ${learnedToday}/${dailyQuota} 词 · 本组待复习 ${dueWords.length}/${activeScopeWords.length}`;
     const guideEl = document.getElementById('vocabDailyGuide');
     if (guideEl) guideEl.textContent = `📌 ${deckObj.dailyGuide || deckObj.desc}`;
 
-    // Filterable word list
+    // Filterable word list (if search query is entered, search across the ENTIRE stage!)
     const q = (document.getElementById('vocabSearchInput')?.value || '').trim().toLowerCase();
     const filterMode = document.getElementById('vocabFilterSelect')?.value || 'all';
-    const visibleWords = words.filter(w => {
+    const searchPool = q ? allStageWords : activeScopeWords;
+    const visibleWords = searchPool.filter(w => {
       if (filterMode === 'due' && !isWordDue(w.id)) return false;
       if (filterMode === 'mastered' && !isWordMastered(w.id)) return false;
       if (q) {
@@ -817,11 +877,16 @@
       return true;
     });
 
+    const sliceToShow = visibleWords.slice(0, wordListLimit);
     const countEl = document.getElementById('wordListCount');
-    if (countEl) countEl.textContent = `显示 ${visibleWords.length} / ${words.length} 词`;
+    if (countEl) {
+      countEl.textContent = q
+        ? `全阶段搜到 ${visibleWords.length} 词`
+        : `显示 ${sliceToShow.length} / ${visibleWords.length} 词`;
+    }
 
     const listEl = document.getElementById('wordMiniList');
-    listEl.innerHTML = visibleWords.length ? visibleWords.map(w => {
+    let rowsHtml = sliceToShow.length ? sliceToShow.map(w => {
       const rec = state.srsProgress[w.id];
       const badge = rec ? (rec.intervalDays >= 3 ? `✅ ${rec.intervalDays}天` : `🔁 1天`) : '🆕 待学';
       return `
@@ -839,6 +904,19 @@
       `;
     }).join('') : `<p class="muted" style="padding:10px;">没有匹配的单词。</p>`;
 
+    if (visibleWords.length > sliceToShow.length) {
+      rowsHtml += `<button class="btn btn-ghost btn-sm full-width" id="loadMoreWordsBtn" style="margin-top:6px;">加载更多（还有 ${visibleWords.length - sliceToShow.length} 词）</button>`;
+    }
+    listEl.innerHTML = rowsHtml;
+
+    const moreBtn = document.getElementById('loadMoreWordsBtn');
+    if (moreBtn) {
+      moreBtn.addEventListener('click', () => {
+        wordListLimit += 80;
+        renderVocab();
+      });
+    }
+
     listEl.querySelectorAll('.word-mini-row').forEach(row => {
       row.addEventListener('click', (e) => {
         if (e.target.closest('.pin-card-btn')) return;
@@ -853,11 +931,13 @@
       });
     });
 
-    // Pick active card (pinned card takes priority, else first due card)
-    const pinnedCard = pinnedCardId ? words.find(w => w.id === pinnedCardId) : null;
+    // Pick active card (pinned card takes priority, else first due card in scope)
+    const pinnedCard = pinnedCardId ? allStageWords.find(w => w.id === pinnedCardId) : null;
     if (!pinnedCard && !dueWords.length) {
       activeCard = null;
-      document.getElementById('fcWord').textContent = '🎉 本阶段词库今日复习已全部清零！';
+      document.getElementById('fcWord').textContent = currentUnitIdx > 0 && currentUnitIdx < units.length
+        ? `🎉 Unit ${currentUnitIdx} 今日已清零！可切换下一单元 Unit ${currentUnitIdx + 1}`
+        : '🎉 本阶段词库今日复习已全部清零！';
       document.getElementById('fcIpa').textContent = '太棒了';
       document.getElementById('fcPos').textContent = 'SRS';
       const topicEl = document.getElementById('fcTopic');
@@ -875,8 +955,8 @@
     const topicEl = document.getElementById('fcTopic');
     if (topicEl) topicEl.textContent = activeCard.topic || `Stage ${deckObj.stage || ''}`;
     document.getElementById('fcMeaning').textContent = activeCard.meaning;
-    document.getElementById('fcExample').textContent = activeCard.example || '（暂无例句，可自行造句练习）';
-    document.getElementById('fcTip').textContent = `💡 雅思贴士：${activeCard.tip || '建议大声跟读 3 遍并结合例句记忆。'}`;
+    document.getElementById('fcExample').textContent = activeCard.example || `尝试用 “${activeCard.word}” 自己造一个英文句子并大声读出！`;
+    document.getElementById('fcTip').textContent = `💡 雅思贴士：${activeCard.tip || '建议大声跟读 3 遍并结合音标拼写记忆。'}`;
 
     document.getElementById('fcRevealBtn').classList.remove('hidden');
     document.getElementById('fcSpeakBtn').classList.remove('hidden');
@@ -905,11 +985,13 @@
       showToast(`已掌握！下次复习将在 ${nextStep} 天后`);
     }
 
+    const now = Date.now();
     state.srsProgress[activeCard.id] = {
       intervalDays: nextDays,
       reps: prev.reps + 1,
       nextDueTs,
-      lastRatedTs: Date.now()
+      lastRatedTs: now,
+      firstLearnedTs: prev.firstLearnedTs || now
     };
     pinnedCardId = null;
     saveState();
@@ -1277,11 +1359,25 @@
     // Vocab SRS controls
     document.getElementById('deckSelect').addEventListener('change', (e) => {
       currentDeckId = e.target.value;
+      currentUnitIdx = pickDefaultUnitForDeck(getAllWordsInDeck(currentDeckId));
+      wordListLimit = 60;
       pinnedCardId = null;
       renderVocab();
     });
-    document.getElementById('vocabSearchInput').addEventListener('input', renderVocab);
-    document.getElementById('vocabFilterSelect').addEventListener('change', renderVocab);
+    document.getElementById('unitSelect').addEventListener('change', (e) => {
+      currentUnitIdx = Number(e.target.value);
+      wordListLimit = 60;
+      pinnedCardId = null;
+      renderVocab();
+    });
+    document.getElementById('vocabSearchInput').addEventListener('input', () => {
+      wordListLimit = 60;
+      renderVocab();
+    });
+    document.getElementById('vocabFilterSelect').addEventListener('change', () => {
+      wordListLimit = 60;
+      renderVocab();
+    });
     document.getElementById('fcSpeakBtn').addEventListener('click', () => {
       if (activeCard) speakText(activeCard.word, false);
     });
@@ -1324,11 +1420,14 @@
       showToast(`已将 “${word}” 加入当前词库！`);
     });
     document.getElementById('resetDeckBtn').addEventListener('click', () => {
-      const words = getAllWordsInDeck(currentDeckId);
-      words.forEach(w => delete state.srsProgress[w.id]);
+      const allW = getAllWordsInDeck(currentDeckId);
+      const targetWords = currentUnitIdx === 0
+        ? allW
+        : allW.slice((currentUnitIdx - 1) * UNIT_SIZE, currentUnitIdx * UNIT_SIZE);
+      targetWords.forEach(w => delete state.srsProgress[w.id]);
       saveState();
       renderVocab();
-      showToast('已重置本词库的 SRS 复习记录');
+      showToast(currentUnitIdx === 0 ? '已重置本阶段全部 SRS 复习记录' : `已重置 Unit ${currentUnitIdx} 的 SRS 复习记录`);
     });
 
     // Calculator controls

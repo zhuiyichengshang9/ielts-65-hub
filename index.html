@@ -286,13 +286,19 @@
       <section class="view" id="view-vocab">
         <div class="card vocab-toolbar">
           <div class="stage-tabs" id="vocabStageTabs" style="margin-bottom:0; width:100%;"></div>
-          <div class="selector-group">
-            <label for="deckSelect">当前阶段词库：</label>
-            <select id="deckSelect" class="select-input"></select>
+          <div class="row-gap" style="flex:1;">
+            <div class="selector-group">
+              <label for="deckSelect">阶段：</label>
+              <select id="deckSelect" class="select-input"></select>
+            </div>
+            <div class="selector-group">
+              <label for="unitSelect">分组单元：</label>
+              <select id="unitSelect" class="select-input"></select>
+            </div>
           </div>
           <div class="row-gap">
-            <button class="btn btn-primary btn-sm" id="addWordOpenBtn">+ 添加自定义生词</button>
-            <button class="btn btn-ghost btn-sm" id="resetDeckBtn">重置本阶段复习状态</button>
+            <button class="btn btn-primary btn-sm" id="addWordOpenBtn">+ 添加生词</button>
+            <button class="btn btn-ghost btn-sm" id="resetDeckBtn">重置当前单元/阶段</button>
           </div>
         </div>
 
@@ -399,7 +405,7 @@
         <div class="card sync-center-card">
           <div class="card-header">
             <div>
-              <h2>☁️ 电脑 ↔ 安卓手机双向同步 & 离线 App 设置 <span class="tag tag-primary">v3.1 · 400词</span></h2>
+              <h2>☁️ 电脑 ↔ 安卓手机双向同步 & 离线 App 设置 <span class="tag tag-primary">v4.0 · 6000全量词库</span></h2>
               <p class="muted" id="syncStatusText">当前模式：本地存储（启动局域网服务或配置 GitHub 私有云即可自动同步）</p>
             </div>
             <div class="row-gap">
