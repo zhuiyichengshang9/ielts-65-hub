@@ -737,94 +737,10 @@ window.IELTS_DATA = (function () {
     { sym: 'w', usSym: 'w', ukAudio: 'audio/ipa/uk_44_w.mp3', usAudio: 'audio/ipa/us_44_w.mp3', accentNote: '英美发音一致。', group: '辅音 (半元音)', name: '双唇软腭半元音', tip: '双唇用力收小圆孔前突，瞬间滑向后续元音，声带振动。', words: ['water /ˈwɔː.tə/', 'work /wɜːk/', 'week /wiːk/'], speak: 'water', pitfall: '与 /v/ 严格区分：/w/ 撅圆嘴不咬唇，/v/ 咬下唇不撅嘴。' }
   ];
 
-  // 5. Built-in Curated SRS Flashcards across 4 Progressive Decks
-  const starterDecks = [
-    {
-      id: 'deck-a1',
-      name: '① 零基础核心词 (Stage 1 · A1)',
-      desc: '搭配音标拼读的最高频生活基础词，适合第 1–4 周入门。',
-      words: [
-        { id: 'w-a1-1', word: 'achieve', ipa: '/əˈtʃiːv/', pos: 'v.', meaning: '实现；达到（目标）', example: 'With a clear plan, you can achieve your goal.', tip: '注意弱读开头 /ə/ 与长音 /iː/。' },
-        { id: 'w-a1-2', word: 'habit', ipa: '/ˈhæb.ɪt/', pos: 'n.', meaning: '习惯', example: 'Reading every morning is a great study habit.', tip: '重音在第一音节，大口发 /æ/。' },
-        { id: 'w-a1-3', word: 'improve', ipa: '/ɪmˈpruːv/', pos: 'v.', meaning: '提高；改善', example: 'Daily listening practice will improve your English.', tip: '雅思口语写作超高频词，常用 improve skills。' },
-        { id: 'w-a1-4', word: 'schedule', ipa: '/ˈʃedʒ.uːl/', pos: 'n./v.', meaning: '时间表；安排', example: 'I follow a realistic study schedule every day.', tip: '英音 /ˈʃedʒ.uːl/，美音 /ˈskedʒ.uːl/，两种都需听懂！' },
-        { id: 'w-a1-5', word: 'prepare', ipa: '/prɪˈpeə/', pos: 'v.', meaning: '准备', example: 'She is preparing for the IELTS exam.', tip: '搭配：prepare for sth. 为……做准备。' },
-        { id: 'w-a1-6', word: 'weather', ipa: '/ˈweð.ə/', pos: 'n.', meaning: '天气', example: 'The weather in London changes very quickly.', tip: '同时练到 /w/ 撅圆嘴与 /ð/ 浊咬舌音！' },
-        { id: 'w-a1-7', word: 'usually', ipa: '/ˈjuː.ʒu.ə.li/', pos: 'adv.', meaning: '通常；经常', example: 'I usually review flashcards before going to bed.', tip: '雅思口语 Part 1 展示频度的高频副词。' },
-        { id: 'w-a1-8', word: 'library', ipa: '/ˈlaɪ.brər.i/', pos: 'n.', meaning: '图书馆', example: 'The university library opens at eight o’clock.', tip: '雅思听力 Part 1/2 必考高频场景拼写词！' },
-        { id: 'w-a1-9', word: 'environment', ipa: '/ɪnˈvaɪ.rən.mənt/', pos: 'n.', meaning: '环境', example: 'We should protect the natural environment.', tip: '高频易拼错词！注意中间有 n：en-vi-ron-ment。' },
-        { id: 'w-a1-10', word: 'communicate', ipa: '/kəˈmjuː.nɪ.keɪt/', pos: 'v.', meaning: '交流；沟通', example: 'English helps people communicate around the world.', tip: '搭配：communicate with sb.；注意双写 m。' },
-        { id: 'w-a1-11', word: 'decide', ipa: '/dɪˈsaɪd/', pos: 'v.', meaning: '决定', example: 'He decided to study abroad next year.', tip: '名词形式为 decision /dɪˈsɪʒ.ən/。' },
-        { id: 'w-a1-12', word: 'health', ipa: '/helθ/', pos: 'n.', meaning: '健康', example: 'Regular exercise is essential for good health.', tip: '结尾清咬舌音 /θ/，形容词为 healthy。' },
-        { id: 'w-a1-13', word: 'journey', ipa: '/ˈdʒɜː.ni/', pos: 'n.', meaning: '旅程；历程', example: 'Learning a language is a rewarding journey.', tip: '浊破擦 /dʒ/ + 长音 /ɜː/，听力旅游场景高频词。' },
-        { id: 'w-a1-14', word: 'remember', ipa: '/rɪˈmem.bə/', pos: 'v.', meaning: '记得；记住', example: 'Active recall helps you remember new words longer.', tip: '区分 remember to do（记得去做）与 remember doing（记得做过）。' },
-        { id: 'w-a1-15', word: 'village', ipa: '/ˈvɪl.ɪdʒ/', pos: 'n.', meaning: '村庄', example: 'My grandparents live in a quiet village.', tip: '开头上齿咬下唇发 /v/，不要读成 willage。' }
-      ]
-    },
-    {
-      id: 'deck-b1',
-      name: '② 进阶核心高频词 (Stage 2–3 · A2–B2)',
-      desc: 'Oxford 3000 进阶核心表达，打通日常到学术的桥梁。',
-      words: [
-        { id: 'w-b1-1', word: 'advantage', ipa: '/ədˈvɑːn.tɪdʒ/', pos: 'n.', meaning: '优势；好处', example: 'Working from home has several clear advantages.', tip: '雅思大作文与口语超高频，反义词 disadvantage。' },
-        { id: 'w-b1-2', word: 'challenge', ipa: '/ˈtʃæl.ɪndʒ/', pos: 'n./v.', meaning: '挑战；质疑', example: 'Time management is a major challenge for students.', tip: '形容词 challenging（有挑战性的）非常适合口语。' },
-        { id: 'w-b1-3', word: 'compare', ipa: '/kəmˈpeə/', pos: 'v.', meaning: '比较；对比', example: 'Compared with 2010, online shopping rose sharply.', tip: '雅思小作文黄金分词结构：Compared with...。' },
-        { id: 'w-b1-4', word: 'convenient', ipa: '/kənˈviː.ni.ənt/', pos: 'adj.', meaning: '方便的；便利的', example: 'Public transport is fast and convenient in this city.', tip: '切记不能说 I am convenient！主语应是事物或 It is convenient for me。' },
-        { id: 'w-b1-5', word: 'encourage', ipa: '/ɪnˈkʌr.ɪdʒ/', pos: 'v.', meaning: '鼓励；促进', example: 'Governments should encourage citizens to cycle.', tip: '搭配：encourage sb. to do sth.，大作文建议类常用。' },
-        { id: 'w-b1-6', word: 'flexible', ipa: '/ˈflek.sə.bəl/', pos: 'adj.', meaning: '灵活的；弹性的', example: 'Many companies now offer flexible working hours.', tip: '雅思阅读和听力工作场景高频词。' },
-        { id: 'w-b1-7', word: 'influence', ipa: '/ˈɪn.flu.əns/', pos: 'n./v.', meaning: '影响', example: 'Social media has a profound influence on teenagers.', tip: '搭配：have an influence on...（同义替换 impact / effect）。' },
-        { id: 'w-b1-8', word: 'majority', ipa: '/məˈdʒɒr.ə.ti/', pos: 'n.', meaning: '大多数', example: 'The vast majority of respondents agreed with the plan.', tip: '小作文和大作文高频词：the majority of...。' },
-        { id: 'w-b1-9', word: 'opportunity', ipa: '/ˌɒp.əˈtjuː.nə.ti/', pos: 'n.', meaning: '机会；时机', example: 'Studying overseas provides valuable career opportunities.', tip: '高频拼写词：双写 p，单写 r。' },
-        { id: 'w-b1-10', word: 'pollution', ipa: '/pəˈluː.ʃən/', pos: 'n.', meaning: '污染', example: 'Air pollution poses a serious threat to public health.', tip: '环保母题必考词，动词 pollute，形容词 polluted。' },
-        { id: 'w-b1-11', word: 'reduce', ipa: '/rɪˈdjuːs/', pos: 'v.', meaning: '减少；降低', example: 'Renewable energy can significantly reduce carbon emissions.', tip: '阅读同义替换常考：reduce ↔ cut down / decrease / lower。' },
-        { id: 'w-b1-12', word: 'technology', ipa: '/tekˈnɒl.ə.dʒi/', pos: 'n.', meaning: '科技；技术', example: 'Modern technology has transformed how we access information.', tip: '形容词 technological，注意重音变化 /ˌtek.nəˈlɒdʒ.ɪ.kəl/。' },
-        { id: 'w-b1-13', word: 'tradition', ipa: '/trəˈdɪʃ.ən/', pos: 'n.', meaning: '传统', example: 'Preserving local traditions strengthens cultural identity.', tip: '形容词 traditional，雅思口语/写作文化类高频。' },
-        { id: 'w-b1-14', word: 'volunteer', ipa: '/ˌvɒl.ənˈtɪə/', pos: 'n./v.', meaning: '志愿者；自愿做', example: 'She works as a volunteer at an animal shelter.', tip: '雅思听力 Part 1/2 极高频填空词！' },
-        { id: 'w-b1-15', word: 'accommodation', ipa: '/əˌkɒm.əˈdeɪ.ʃən/', pos: 'n.', meaning: '住宿；膳宿', example: 'University accommodation is available for first-year students.', tip: '听力拼写老大难！记住“两只 c，两张床 m”：a-cc-o-mm-o-dation，不可数名词！' }
-      ]
-    },
-    {
-      id: 'deck-awl',
-      name: '③ 雅思学术核心词 AWL (Stage 3–4)',
-      desc: '精选自 Academic Word List 高频子表，写作/阅读 6.5+ 刚需。',
-      words: [
-        { id: 'w-awl-1', word: 'significant', ipa: '/sɪɡˈnɪf.ɪ.kənt/', pos: 'adj.', meaning: '显著的；重大的', example: 'There was a significant increase in solar energy use.', tip: '替代 big / very 的顶级学术词，副词 significantly 小作文必备。' },
-        { id: 'w-awl-2', word: 'factor', ipa: '/ˈfæk.tə/', pos: 'n.', meaning: '因素；要素', example: 'Cost is a decisive factor when choosing a university.', tip: '大作文原因分析必备：contributing factor（促成因素）。' },
-        { id: 'w-awl-3', word: 'evidence', ipa: '/ˈev.ɪ.dəns/', pos: 'n.', meaning: '证据；证明', example: 'There is compelling evidence that sleep affects memory.', tip: '不可数名词！绝不能加 s 或 a，用 a piece of evidence。' },
-        { id: 'w-awl-4', word: 'sustainable', ipa: '/səˈsteɪ.nə.bəl/', pos: 'adj.', meaning: '可持续的；环保的', example: 'Cities must invest in sustainable public transport.', tip: '环保与经济类大作文 7 分高频词。' },
-        { id: 'w-awl-5', word: 'allocate', ipa: '/ˈæl.ə.keɪt/', pos: 'v.', meaning: '分配；拨出（资金/资源）', example: 'Governments should allocate more funding to primary education.', tip: '政府投资类大作文绝佳词伙：allocate funds/resources to...。' },
-        { id: 'w-awl-6', word: 'phenomenon', ipa: '/fəˈnɒm.ɪ.nən/', pos: 'n.', meaning: '现象', example: 'Urbanization is a global phenomenon in the 21st century.', tip: '不规则复数为 phenomena！写作开头常用。' },
-        { id: 'w-awl-7', word: 'consequence', ipa: '/ˈkɒn.sɪ.kwəns/', pos: 'n.', meaning: '后果；结果', example: 'Ignoring climate change will lead to severe consequences.', tip: '搭配：as a consequence（因此），unintended consequences。' },
-        { id: 'w-awl-8', word: 'implement', ipa: '/ˈɪm.plɪ.ment/', pos: 'v.', meaning: '实施；执行（政策）', example: 'Strict regulations must be implemented to curb pollution.', tip: '大作文解决方案段金词：implement policies/measures。' },
-        { id: 'w-awl-9', word: 'crucial', ipa: '/ˈkruː.ʃəl/', pos: 'adj.', meaning: '至关重要的', example: 'Early childhood education plays a crucial role in development.', tip: '替换 important 的精准学术词（同义：vital / essential）。' },
-        { id: 'w-awl-10', word: 'inevitable', ipa: '/ɪnˈev.ɪ.tə.bəl/', pos: 'adj.', meaning: '不可避免的', example: 'Technological disruption in the job market seems inevitable.', tip: '写作让步句高分用法：While change is inevitable, ...' },
-        { id: 'w-awl-11', word: 'perspective', ipa: '/pəˈspek.tɪv/', pos: 'n.', meaning: '视角；观点', example: 'From an economic perspective, tourism generates vital revenue.', tip: '写作与口语 Part 3 升维金句开头：From a ... perspective。' },
-        { id: 'w-awl-12', word: 'decline', ipa: '/dɪˈklaɪn/', pos: 'v./n.', meaning: '下降；衰退；婉拒', example: 'Newspaper readership experienced a steady decline after 2005.', tip: '小作文下降趋势高频词，阅读中也常考“衰退”。' },
-        { id: 'w-awl-13', word: 'fluctuate', ipa: '/ˈflʌk.tʃu.eɪt/', pos: 'v.', meaning: '波动；起伏', example: 'Oil prices fluctuated considerably over the ten-year period.', tip: '小作文折线图描述波动的核心专属动词。' },
-        { id: 'w-awl-14', word: 'mitigate', ipa: '/ˈmɪt.ɪ.ɡeɪt/', pos: 'v.', meaning: '缓解；减轻（危害）', example: 'Planting urban trees helps mitigate the heat island effect.', tip: '搭配：mitigate risks / negative impacts（大作文 7 分词）。' },
-        { id: 'w-awl-15', word: 'priority', ipa: '/praɪˈɒr.ə.ti/', pos: 'n.', meaning: '优先事项；重点', example: 'Public healthcare should remain a top priority for any government.', tip: '政府拨款类大作文高频：top priority / give priority to。' }
-      ]
-    },
-    {
-      id: 'deck-paraphrase',
-      name: '④ 雅思高频同义替换 (Stage 4–5 · 提分利器)',
-      desc: '听力和阅读 7.0 的核心密码：题干词 ↔ 原文同义转述！',
-      words: [
-        { id: 'w-pp-1', word: 'resemble ↔ look like / similar to', ipa: '/rɪˈzem.bəl/', pos: '同义替换', meaning: '像；与……相似', example: 'The ancient tool closely resembles a modern hammer.', tip: '剑雅阅读/听力极高频替换！注意 resemble 后直接接宾语，不加 with/to。' },
-        { id: 'w-pp-2', word: 'abundant ↔ plentiful / a large amount of', ipa: '/əˈbʌn.dənt/', pos: '同义替换', meaning: '丰富的；充裕的', example: 'The region has abundant supplies of fresh water.', tip: '阅读 Passage 1/2 地理生态类高频替换。' },
-        { id: 'w-pp-3', word: 'deteriorate ↔ become worse / decline', ipa: '/dɪˈtɪə.ri.ə.reɪt/', pos: '同义替换', meaning: '恶化；变糟', example: 'Without maintenance, road conditions rapidly deteriorate.', tip: '听力 Part 3/4 与阅读高频负面趋势替换。' },
-        { id: 'w-pp-4', word: 'feasible ↔ practical / viable / possible', ipa: '/ˈfiː.zə.bəl/', pos: '同义替换', meaning: '可行的；切实可行的', example: 'Building a high-speed rail line is economically feasible.', tip: '题干出现 practical / workable 时，原文常出现 feasible。' },
-        { id: 'w-pp-5', word: 'curb ↔ limit / restrict / control', ipa: '/kɜːb/', pos: '同义替换', meaning: '控制；抑制', example: 'New taxes were introduced to curb excessive sugar intake.', tip: '阅读与写作双向提分词：curb emissions / curb spending。' },
-        { id: 'w-pp-6', word: 'vulnerable ↔ easily harmed / at risk', ipa: '/ˈvʌl.nər.ə.bəl/', pos: '同义替换', meaning: '脆弱的；易受伤害的', example: 'Coastal ecosystems are particularly vulnerable to rising seas.', tip: '剑雅生态/医疗类文章超高频考点词。' },
-        { id: 'w-pp-7', word: 'obsolete ↔ outdated / no longer used', ipa: '/ˌɒb.səlˈiːt/', pos: '同义替换', meaning: '过时的；被淘汰的', example: 'Smartphones have rendered many traditional cameras obsolete.', tip: '科技类阅读与写作极佳词。' },
-        { id: 'w-pp-8', word: 'consensus ↔ general agreement', ipa: '/kənˈsen.səs/', pos: '同义替换', meaning: '共识；一致意见', example: 'Scientists have reached a broad consensus on climate trends.', tip: '阅读观点配对题高频词：reach a consensus。' },
-        { id: 'w-pp-9', word: 'discrepancy ↔ difference / mismatch', ipa: '/dɪˈskrep.ən.si/', pos: '同义替换', meaning: '差异；不一致', example: 'Researchers noticed a discrepancy between the two datasets.', tip: '剑雅阅读 Passage 3 学术研究类常考替换。' },
-        { id: 'w-pp-10', word: 'ubiquitous ↔ everywhere / widespread', ipa: '/juːˈbɪk.wɪ.təs/', pos: '同义替换', meaning: '无处不在的；普遍的', example: 'Digital payment systems have become ubiquitous in daily life.', tip: '替换 everywhere 的高级表达，口语和写作同样出彩。' },
-        { id: 'w-pp-11', word: 'exacerbate ↔ make worse / worsen', ipa: '/ɪɡˈzæs.ə.beɪt/', pos: '同义替换', meaning: '加剧；使恶化', example: 'Rapid urban sprawl has exacerbated traffic congestion.', tip: '阅读与大作文问题分析段黄金替换词。' },
-        { id: 'w-pp-12', word: 'incentive ↔ motivation / encouragement', ipa: '/ɪnˈsen.tɪv/', pos: '同义替换', meaning: '激励；诱因', example: 'Tax breaks offer a strong financial incentive to buy electric cars.', tip: '经济与政府政策类高频词：financial incentive。' }
-      ]
-    }
-  ];
+  // 5. Built-in 5-Stage Core Vocabulary Decks (loaded from vocab_data.js, 400 curated words)
+  const starterDecks = Array.isArray(window.IELTS_VOCAB_DECKS) && window.IELTS_VOCAB_DECKS.length
+    ? window.IELTS_VOCAB_DECKS
+    : [];
 
   // 6. Official IELTS Band Mapping (Raw 0-40 -> Band)
   function rawToListeningBand(score) {

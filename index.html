@@ -285,13 +285,14 @@
       <!-- VIEW 5: SRS VOCABULARY LAB -->
       <section class="view" id="view-vocab">
         <div class="card vocab-toolbar">
+          <div class="stage-tabs" id="vocabStageTabs" style="margin-bottom:0; width:100%;"></div>
           <div class="selector-group">
-            <label for="deckSelect">选择词库：</label>
+            <label for="deckSelect">当前阶段词库：</label>
             <select id="deckSelect" class="select-input"></select>
           </div>
           <div class="row-gap">
             <button class="btn btn-primary btn-sm" id="addWordOpenBtn">+ 添加自定义生词</button>
-            <button class="btn btn-ghost btn-sm" id="resetDeckBtn">重置本词库复习状态</button>
+            <button class="btn btn-ghost btn-sm" id="resetDeckBtn">重置本阶段复习状态</button>
           </div>
         </div>
 
@@ -302,6 +303,7 @@
               <span class="tag tag-primary" id="cardDeckTag">词库</span>
               <span class="muted" id="cardProgressText">待复习：0 词</span>
             </div>
+            <div class="quota-banner" id="vocabDailyGuide" style="margin-bottom:12px;"></div>
 
             <div class="flashcard" id="flashcardBox">
               <div class="fc-front" id="fcFront">
@@ -309,6 +311,7 @@
                 <div class="fc-ipa-row">
                   <span class="fc-ipa" id="fcIpa">/əˈtʃiːv/</span>
                   <span class="fc-pos" id="fcPos">v.</span>
+                  <span class="tag" id="fcTopic">核心</span>
                   <button class="btn btn-ghost btn-sm" id="fcSpeakBtn">🔊 听发音</button>
                 </div>
                 <p class="fc-hint">先尝试回忆读音、中文意思和例句，再点击下方按钮检验（主动提取记忆最有效！）</p>
@@ -373,7 +376,18 @@
             </form>
 
             <div class="mini-divider"></div>
-            <h3>当前词库清单（点击发音）</h3>
+            <div class="row-gap" style="justify-content:space-between; margin-bottom:8px;">
+              <h3 style="margin:0;">当前阶段词库清单</h3>
+              <span class="muted" id="wordListCount">0 词</span>
+            </div>
+            <div class="row-gap" style="margin-bottom:10px;">
+              <input type="search" id="vocabSearchInput" class="text-input" style="flex:1;" placeholder="搜索英文/中文/主题（如 听力、环保）..." />
+              <select id="vocabFilterSelect" class="select-input">
+                <option value="all">全部状态</option>
+                <option value="due">只看待复习</option>
+                <option value="mastered">只看已掌握</option>
+              </select>
+            </div>
             <div class="word-mini-list" id="wordMiniList"></div>
           </div>
         </div>
@@ -553,6 +567,7 @@
 
   <div class="toast" id="toast"></div>
 
+  <script src="vocab_data.js"></script>
   <script src="data.js"></script>
   <script src="sync.js"></script>
   <script src="app.js"></script>

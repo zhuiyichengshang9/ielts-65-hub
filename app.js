@@ -32,7 +32,25 @@
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return cloneDefault();
-      return Object.assign(cloneDefault(), JSON.parse(raw));
+      const loaded = Object.assign(cloneDefault(), JSON.parse(raw));
+      // Migrate legacy customWords deck keys cleanly to 5-stage deck IDs
+      const legacyMap = {
+        'deck-a1': 'deck-stage1',
+        'deck-b1': 'deck-stage2',
+        'deck-awl': 'deck-stage3',
+        'deck-paraphrase': 'deck-stage4'
+      };
+      if (loaded.customWords) {
+        for (const [oldKey, newKey] of Object.entries(legacyMap)) {
+          if (Array.isArray(loaded.customWords[oldKey]) && loaded.customWords[oldKey].length) {
+            const existing = loaded.customWords[newKey] || [];
+            const seen = new Set(existing.map(w => w.id));
+            loaded.customWords[newKey] = existing.concat(loaded.customWords[oldKey].filter(w => !seen.has(w.id)));
+            delete loaded.customWords[oldKey];
+          }
+        }
+      }
+      return loaded;
     } catch {
       return cloneDefault();
     }
@@ -731,8 +749,34 @@
   // ================= VIEW 5: SRS VOCABULARY =================
   let currentDeckId = DATA.starterDecks[0].id;
   let activeCard = null;
+  let pinnedCardId = null;
 
   function renderVocab() {
+    if (!DATA.starterDecks.some(d => d.id === currentDeckId)) {
+      currentDeckId = DATA.starterDecks[0].id;
+    }
+
+    // 5-Stage Quick Switcher Pills
+    const stageTabsEl = document.getElementById('vocabStageTabs');
+    if (stageTabsEl) {
+      stageTabsEl.innerHTML = DATA.starterDecks.map(d => {
+        const words = getAllWordsInDeck(d.id);
+        const mastered = words.filter(w => isWordMastered(w.id)).length;
+        return `
+          <button class="stage-tab ${d.id === currentDeckId ? 'active' : ''}" data-deck-id="${d.id}">
+            Stage ${d.stage || ''}（${mastered}/${words.length}）
+          </button>
+        `;
+      }).join('');
+      stageTabsEl.querySelectorAll('.stage-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentDeckId = btn.dataset.deckId;
+          pinnedCardId = null;
+          renderVocab();
+        });
+      });
+    }
+
     const deckSelect = document.getElementById('deckSelect');
     deckSelect.innerHTML = DATA.starterDecks.map(d => {
       const words = getAllWordsInDeck(d.id);
@@ -751,40 +795,80 @@
       });
 
     document.getElementById('cardDeckTag').textContent = deckObj.name;
-    document.getElementById('cardProgressText').textContent = `本词库待复习：${dueWords.length} / ${words.length} 词`;
+    document.getElementById('cardProgressText').textContent = `本阶段待复习：${dueWords.length} / ${words.length} 词`;
+    const guideEl = document.getElementById('vocabDailyGuide');
+    if (guideEl) guideEl.textContent = `📌 ${deckObj.dailyGuide || deckObj.desc}`;
 
-    // Render mini word list
+    // Filterable word list
+    const q = (document.getElementById('vocabSearchInput')?.value || '').trim().toLowerCase();
+    const filterMode = document.getElementById('vocabFilterSelect')?.value || 'all';
+    const visibleWords = words.filter(w => {
+      if (filterMode === 'due' && !isWordDue(w.id)) return false;
+      if (filterMode === 'mastered' && !isWordMastered(w.id)) return false;
+      if (q) {
+        const hay = `${w.word} ${w.meaning} ${w.topic || ''} ${w.tip || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const countEl = document.getElementById('wordListCount');
+    if (countEl) countEl.textContent = `显示 ${visibleWords.length} / ${words.length} 词`;
+
     const listEl = document.getElementById('wordMiniList');
-    listEl.innerHTML = words.map(w => {
+    listEl.innerHTML = visibleWords.length ? visibleWords.map(w => {
       const rec = state.srsProgress[w.id];
       const badge = rec ? (rec.intervalDays >= 3 ? `✅ ${rec.intervalDays}天` : `🔁 1天`) : '🆕 待学';
       return `
         <div class="word-mini-row" data-speak-word="${w.word}">
-          <div><strong>${w.word}</strong> <span class="muted">${w.ipa || ''} · ${w.meaning}</span></div>
-          <span class="tag">${badge}</span>
+          <div style="flex:1; min-width:0;">
+            <strong>${w.word}</strong>
+            ${w.topic ? `<span class="tag" style="margin-left:4px;">${w.topic}</span>` : ''}
+            <div class="muted" style="font-size:12px;">${w.ipa || ''} · ${w.meaning}</div>
+          </div>
+          <div class="row-gap" style="flex-shrink:0;">
+            <span class="tag">${badge}</span>
+            <button class="btn btn-ghost btn-xs pin-card-btn" data-word-id="${w.id}" title="立即练习该词">练</button>
+          </div>
         </div>
       `;
-    }).join('');
+    }).join('') : `<p class="muted" style="padding:10px;">没有匹配的单词。</p>`;
+
     listEl.querySelectorAll('.word-mini-row').forEach(row => {
-      row.addEventListener('click', () => speakText(row.dataset.speakWord, false));
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('.pin-card-btn')) return;
+        speakText(row.dataset.speakWord, false);
+      });
+    });
+    listEl.querySelectorAll('.pin-card-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        pinnedCardId = btn.dataset.wordId;
+        renderVocab();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
     });
 
-    // Pick active card
-    if (!dueWords.length) {
+    // Pick active card (pinned card takes priority, else first due card)
+    const pinnedCard = pinnedCardId ? words.find(w => w.id === pinnedCardId) : null;
+    if (!pinnedCard && !dueWords.length) {
       activeCard = null;
-      document.getElementById('fcWord').textContent = '🎉 本词库今日复习已全部清零！';
+      document.getElementById('fcWord').textContent = '🎉 本阶段词库今日复习已全部清零！';
       document.getElementById('fcIpa').textContent = '太棒了';
       document.getElementById('fcPos').textContent = 'SRS';
+      const topicEl = document.getElementById('fcTopic');
+      if (topicEl) topicEl.textContent = '已完成';
       document.getElementById('fcRevealBtn').classList.add('hidden');
       document.getElementById('fcSpeakBtn').classList.add('hidden');
       document.getElementById('fcBack').classList.add('hidden');
       return;
     }
 
-    activeCard = dueWords[0];
+    activeCard = pinnedCard || dueWords[0];
     document.getElementById('fcWord').textContent = activeCard.word;
     document.getElementById('fcIpa').textContent = activeCard.ipa || '';
     document.getElementById('fcPos').textContent = activeCard.pos || '词卡';
+    const topicEl = document.getElementById('fcTopic');
+    if (topicEl) topicEl.textContent = activeCard.topic || `Stage ${deckObj.stage || ''}`;
     document.getElementById('fcMeaning').textContent = activeCard.meaning;
     document.getElementById('fcExample').textContent = activeCard.example || '（暂无例句，可自行造句练习）';
     document.getElementById('fcTip').textContent = `💡 雅思贴士：${activeCard.tip || '建议大声跟读 3 遍并结合例句记忆。'}`;
@@ -822,6 +906,7 @@
       nextDueTs,
       lastRatedTs: Date.now()
     };
+    pinnedCardId = null;
     saveState();
     renderVocab();
   }
@@ -1073,7 +1158,13 @@
       switchView('planner');
     });
     document.getElementById('goIpaBtn').addEventListener('click', () => switchView('ipa'));
-    document.getElementById('goVocabBtn').addEventListener('click', () => switchView('vocab'));
+    document.getElementById('goVocabBtn').addEventListener('click', () => {
+      const dayObj = DATA.dailyPlan[state.currentDay - 1] || DATA.dailyPlan[0];
+      const matchDeck = DATA.starterDecks.find(d => d.stage === dayObj.stage);
+      if (matchDeck) currentDeckId = matchDeck.id;
+      pinnedCardId = null;
+      switchView('vocab');
+    });
 
     // Planner controls
     document.getElementById('weekSelect').addEventListener('change', (e) => {
@@ -1125,8 +1216,11 @@
     // Vocab SRS controls
     document.getElementById('deckSelect').addEventListener('change', (e) => {
       currentDeckId = e.target.value;
+      pinnedCardId = null;
       renderVocab();
     });
+    document.getElementById('vocabSearchInput').addEventListener('input', renderVocab);
+    document.getElementById('vocabFilterSelect').addEventListener('change', renderVocab);
     document.getElementById('fcSpeakBtn').addEventListener('click', () => {
       if (activeCard) speakText(activeCard.word, false);
     });
