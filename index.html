@@ -399,15 +399,17 @@
         <div class="card sync-center-card">
           <div class="card-header">
             <div>
-              <h2>☁️ 电脑 ↔ 安卓手机双向同步 & 离线 App 设置</h2>
+              <h2>☁️ 电脑 ↔ 安卓手机双向同步 & 离线 App 设置 <span class="tag tag-primary">v3.1 · 400词</span></h2>
               <p class="muted" id="syncStatusText">当前模式：本地存储（启动局域网服务或配置 GitHub 私有云即可自动同步）</p>
             </div>
             <div class="row-gap">
               <button class="btn btn-primary btn-sm" id="syncNowBtn">🔄 立即同步</button>
+              <button class="btn btn-ghost btn-sm" id="forceUpdateAppBtn">⚡ 强制更新新版</button>
               <button class="btn btn-success btn-sm hidden" id="installPwaBtn">📲 安装到手机桌面</button>
             </div>
           </div>
 
+          <div class="ipa-pitfall hidden" id="syncErrorBox" style="margin-top:0;"></div>
           <div class="sync-lan-banner hidden" id="syncLanInfo"></div>
 
           <div class="sync-grid">
@@ -428,6 +430,8 @@
                 <div class="row-gap">
                   <button class="btn btn-primary btn-sm" id="saveGistCfgBtn">保存云同步配置并同步</button>
                   <button class="btn btn-ghost btn-sm" id="copyGistIdBtn">复制 Gist ID</button>
+                  <button class="btn btn-ghost btn-sm" id="copySyncBundleBtn" title="复制 Token+GistID 打包口令发给手机">复制配置口令</button>
+                  <button class="btn btn-ghost btn-sm" id="pasteSyncBundleBtn" title="在手机端一键粘贴电脑复制的口令">粘贴配置口令</button>
                 </div>
               </div>
             </div>

@@ -8,8 +8,36 @@ window.IELTS_SYNC = (function () {
     gistId: '',
     autoPush: true,
     lastSyncAt: 0,
-    lastSyncSource: ''
+    lastSyncSource: '',
+    lastSyncError: ''
   };
+
+  function cleanToken(raw) {
+    return String(raw || '').replace(/^bearer\s+/i, '').replace(/\s+/g, '').trim();
+  }
+
+  function cleanGistId(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    // Support pasting full Gist URL like https://gist.github.com/user/06215ab9...
+    const m = s.match(/([a-f0-9]{20,})/i);
+    return m ? m[1] : s.replace(/\s+/g, '');
+  }
+
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      return await fetch(url, Object.assign({}, options, { signal: ctrl.signal }));
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        throw new Error('连接超时（15秒），请检查手机网络能否访问 GitHub');
+      }
+      throw new Error('网络无法连接 GitHub（若手机未开代理，建议先连同一 Wi-Fi 用局域网同步或开启手机代理）');
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 
   function loadConfig() {
     try {
@@ -158,7 +186,7 @@ window.IELTS_SYNC = (function () {
 
   // GitHub Private Gist Sync (pull -> merge -> push)
   async function syncWithGist(localState, cfg) {
-    const token = (cfg.gistToken || '').trim();
+    const token = cleanToken(cfg.gistToken);
     if (!token) throw new Error('请先填写 GitHub Token（需勾选 gist 权限）');
 
     const headers = {
@@ -168,22 +196,31 @@ window.IELTS_SYNC = (function () {
     };
 
     const filename = 'ielts65-sync-state.json';
-    let gistId = (cfg.gistId || '').trim();
+    let gistId = cleanGistId(cfg.gistId);
     let remoteState = null;
 
+    if (gistId !== (cfg.gistId || '').trim() || token !== (cfg.gistToken || '').trim()) {
+      cfg.gistId = gistId;
+      cfg.gistToken = token;
+      saveConfig(cfg);
+    }
+
     if (gistId) {
-      const getRes = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+      const getRes = await fetchWithTimeout(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
         headers,
         cache: 'no-store'
       });
       if (!getRes.ok) {
-        throw new Error(`拉取云端 Gist 失败 (HTTP ${getRes.status})，请检查 Token 与 Gist ID`);
+        if (getRes.status === 401) throw new Error('Token 无效或已过期 (HTTP 401)，请重新生成勾选 gist 权限的 Token');
+        if (getRes.status === 403) throw new Error('Token 缺少 gist 权限或触发限流 (HTTP 403)');
+        if (getRes.status === 404) throw new Error('找不到该 Gist ID (HTTP 404)，请核对 ID 或检查 Token 是否属于同一账号');
+        throw new Error(`拉取云端 Gist 失败 (HTTP ${getRes.status})`);
       }
       const gistData = await getRes.json();
       const fileObj = gistData.files && gistData.files[filename];
       if (fileObj && fileObj.content) {
         try {
-          remoteState = JSON.parse(fileObj.content);
+          remoteState = JSON.parse(fileObj.content.replace(/^\uFEFF/, ''));
         } catch {
           remoteState = null;
         }
@@ -200,14 +237,14 @@ window.IELTS_SYNC = (function () {
     });
 
     if (gistId) {
-      const patchRes = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+      const patchRes = await fetchWithTimeout(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
         method: 'PATCH',
         headers,
         body
       });
       if (!patchRes.ok) throw new Error(`上传云端 Gist 失败 (HTTP ${patchRes.status})`);
     } else {
-      const createRes = await fetch('https://api.github.com/gists', {
+      const createRes = await fetchWithTimeout('https://api.github.com/gists', {
         method: 'POST',
         headers,
         body
@@ -225,6 +262,8 @@ window.IELTS_SYNC = (function () {
   return {
     loadConfig,
     saveConfig,
+    cleanToken,
+    cleanGistId,
     mergeStates,
     pingLanServer,
     syncWithLan,

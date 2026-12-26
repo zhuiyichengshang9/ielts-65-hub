@@ -133,6 +133,7 @@
       syncConfig = SYNC.loadConfig();
       syncConfig.lastSyncAt = Date.now();
       syncConfig.lastSyncSource = result.source;
+      syncConfig.lastSyncError = '';
       SYNC.saveConfig(syncConfig);
 
       applyTheme();
@@ -141,8 +142,12 @@
       updateSyncPill('synced', '已同步');
       if (!silent) showToast(`✅ ${result.source}成功！`);
     } catch (err) {
+      const msg = (err && err.message) ? err.message : String(err);
+      syncConfig = SYNC.loadConfig();
+      syncConfig.lastSyncError = msg;
+      SYNC.saveConfig(syncConfig);
       updateSyncPill('error', '同步异常');
-      if (!silent) showToast(`同步失败：${err.message || err}`);
+      if (!silent) showToast(`同步失败：${msg}`);
     } finally {
       isSyncing = false;
       if (activeViewName === 'tools') renderSyncCenter();
@@ -1004,6 +1009,16 @@
       }
     }
 
+    const errBox = document.getElementById('syncErrorBox');
+    if (errBox) {
+      if (syncConfig.lastSyncError) {
+        errBox.classList.remove('hidden');
+        errBox.innerHTML = `<strong>⚠️ 上次同步失败原因：</strong>${syncConfig.lastSyncError}`;
+      } else {
+        errBox.classList.add('hidden');
+      }
+    }
+
     const statusEl = document.getElementById('syncStatusText');
     if (statusEl) {
       if (syncConfig.lastSyncAt) {
@@ -1080,10 +1095,56 @@
     });
     document.getElementById('saveGistCfgBtn').addEventListener('click', () => {
       syncConfig.mode = 'gist';
-      syncConfig.gistToken = document.getElementById('gistTokenInput').value.trim();
-      syncConfig.gistId = document.getElementById('gistIdInput').value.trim();
+      syncConfig.gistToken = SYNC.cleanToken(document.getElementById('gistTokenInput').value);
+      syncConfig.gistId = SYNC.cleanGistId(document.getElementById('gistIdInput').value);
+      syncConfig.lastSyncError = '';
       SYNC.saveConfig(syncConfig);
       runTwoWaySync(false);
+    });
+    document.getElementById('copySyncBundleBtn').addEventListener('click', () => {
+      const tok = SYNC.cleanToken(document.getElementById('gistTokenInput').value || syncConfig.gistToken);
+      const gid = SYNC.cleanGistId(document.getElementById('gistIdInput').value || syncConfig.gistId);
+      if (!tok || !gid) {
+        showToast('请先在当前设备填好 Token 和 Gist ID 再复制口令');
+        return;
+      }
+      const bundle = 'IELTS65SYNC:' + btoa(JSON.stringify({ t: tok, g: gid }));
+      navigator.clipboard?.writeText(bundle).then(
+        () => showToast('已复制一键同步口令！发到手机后点「粘贴配置口令」即可'),
+        () => window.prompt('请手动复制以下同步口令到手机：', bundle)
+      );
+    });
+    document.getElementById('pasteSyncBundleBtn').addEventListener('click', () => {
+      const raw = window.prompt('请粘贴从电脑复制的 IELTS65SYNC:... 配置口令：');
+      if (!raw) return;
+      try {
+        const b64 = raw.trim().replace(/^IELTS65SYNC:/, '');
+        const parsed = JSON.parse(atob(b64));
+        if (!parsed.t || !parsed.g) throw new Error('口令缺少字段');
+        syncConfig.mode = 'gist';
+        syncConfig.gistToken = SYNC.cleanToken(parsed.t);
+        syncConfig.gistId = SYNC.cleanGistId(parsed.g);
+        syncConfig.lastSyncError = '';
+        SYNC.saveConfig(syncConfig);
+        renderSyncCenter();
+        runTwoWaySync(false);
+      } catch {
+        showToast('口令格式不正确，请重新从电脑端复制');
+      }
+    });
+    document.getElementById('forceUpdateAppBtn').addEventListener('click', async () => {
+      showToast('正在清理旧版缓存并加载最新网页（学习进度不会丢失）...');
+      try {
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const reg of regs) await reg.unregister();
+        }
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          for (const k of keys) await caches.delete(k);
+        }
+      } catch {}
+      location.reload();
     });
     document.getElementById('copyGistIdBtn').addEventListener('click', () => {
       const gid = document.getElementById('gistIdInput').value.trim();
@@ -1404,6 +1465,20 @@
         deferredInstallPrompt = null;
       });
     }
+
+    // Auto-pull latest progress whenever switching back to the mobile app or reconnecting
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        const canLan = (syncConfig.mode === 'auto' || syncConfig.mode === 'lan') && !!lanServerInfo;
+        const canGist = syncConfig.mode === 'gist' && !!syncConfig.gistToken;
+        if (canLan || canGist) runTwoWaySync(true);
+      }
+    });
+    window.addEventListener('online', () => {
+      const canLan = (syncConfig.mode === 'auto' || syncConfig.mode === 'lan') && !!lanServerInfo;
+      const canGist = syncConfig.mode === 'gist' && !!syncConfig.gistToken;
+      if (canLan || canGist) runTwoWaySync(true);
+    });
 
     // Detect LAN server and auto-sync on launch
     if (SYNC) {
